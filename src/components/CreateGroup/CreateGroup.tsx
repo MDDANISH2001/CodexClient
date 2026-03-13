@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { SearchUser } from "../SearchUser/SearchUser";
 import { useDirectChatStore } from "../../utils/chatStore";
-import groupDefault from '../../assets/groupDefault.svg'
 
 interface CreateGroupProps {
   groupDialog: boolean;

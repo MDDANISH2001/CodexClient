@@ -19,7 +19,8 @@ const App: React.FC = () => {
     <div className="w-screen h-screen text-white">
       <Router>
         <Routes>
-          <Route path="/" element={token ? <Home /> : <LandingPage />} />
+          {/* <Route path="/" element={token ? <Home /> : <LandingPage />} /> */}
+          <Route path="/" element={<Home /> } />
           {/* <Route path="/" element={<Home />} /> */}
         </Routes>
       </Router>

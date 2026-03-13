@@ -37,6 +37,7 @@ export const SearchUser: React.FC<SearchUserProps> = ({
   } = useGetUserDetails(searchMail, queryKey, { queryKey: [queryKey] });
 
   const handleNewSearch = useCallback(() => {
+    if (!searchMail) return;
     setQueryKey(!queryKey);
 
     userDetails?.data &&
@@ -70,6 +71,7 @@ export const SearchUser: React.FC<SearchUserProps> = ({
     <div className="flex flex-col w-full gap-4 p-4 justify-between items-center">
       <input
         type="email"
+        required
         value={searchMail}
         onChange={(e) => setSearchMail(e.target.value)}
         placeholder="Enter email to find new people"
