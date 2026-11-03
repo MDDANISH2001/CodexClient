@@ -5,6 +5,7 @@ export interface IDirectChatLists {
     username: string;
     profile: string;
     keys?: string;
+    conversationId?: string;
 }
 
 export interface ISharedInfo {

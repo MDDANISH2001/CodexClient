@@ -1,12 +1,17 @@
 import React, { useEffect, useRef } from "react";
 import { ChatBubble } from "../../../components/ChatBubble/ChatBubble";
 import { useDirectChatStore } from "../../../utils/chatStore";
+import { useGroupChatStore } from "../../../utils/groupChatStore";
 import { formatDate, groupMessagesByDate } from "../../../utils/groupMessages";
+import { getCurrentUser } from "../../../utils/currentUser";
 
 export const BubbleDisplay: React.FC = () => {
-  const token =
-    JSON.parse(localStorage.getItem("currentUser") as string) || "test_user";
-  const messageObj = useDirectChatStore((state) => state.directMessages);
+  const currentUser = getCurrentUser();
+  const selectedSection = useDirectChatStore((state) => state.selectedSection);
+  const directMessages = useDirectChatStore((state) => state.directMessages);
+  const groupMessages = useGroupChatStore((state) => state.groupMessages);
+  const messageObj =
+    selectedSection === "groups" ? groupMessages : directMessages;
   const groupedMessages = groupMessagesByDate(messageObj?.sharedInfo || []);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -15,7 +20,7 @@ export const BubbleDisplay: React.FC = () => {
   }, [messageObj]);
 
   return (
-    <div className="w-full h-full flex flex-col gap-2 overflow-y-auto p-2 ">
+    <div className="w-full h-full flex flex-col gap-2 overflow-y-auto p-2">
       {Object.entries(groupedMessages).map(([date, messages]) => (
         <div key={date} className="flex flex-col gap-2 h-fit">
           <div className="flex justify-center">
@@ -27,7 +32,7 @@ export const BubbleDisplay: React.FC = () => {
             <div
               key={index}
               className={`w-full flex text-wrap ${
-                message.messagedUserId === (token?.userId || token)
+                message.messagedUserId === currentUser?.userId
                   ? "justify-end"
                   : "justify-start"
               }`}

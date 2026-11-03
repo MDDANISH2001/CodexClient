@@ -6,7 +6,6 @@ import { ISelectedCall } from "../../../types/calls.types";
 
 export const CallDisplay: React.FC = () => {
   const selectedCall = useCallStore((state) => state.selectedCall);
-  console.log("selectedCall :", selectedCall);
 
   return (
     <div className="border border-zinc-800 rounded-[10px]">

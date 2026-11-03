@@ -14,7 +14,7 @@ const initialState = {
     selectedCall: null,
 };
 
-export const useCallStore = create<ICallListsStore>((set, get) => ({
+export const useCallStore = create<ICallListsStore>((set) => ({
     ...initialState,
     reset: () => set({ ...initialState }),
     setCallList: (callList) => set({ callList: callList }),

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { messagingApiServices } from "../chat.services";
+import { getCurrentUser } from "../../utils/currentUser";
 
 const queryKeys = {
   fetchChatList: ["fetchChatList"],
@@ -7,42 +8,41 @@ const queryKeys = {
   fetchUserDetails: ["userIds"],
 };
 
-const userData = JSON.parse(localStorage.getItem("codexUserData") as string);
-
-export const useFetchChatList = (chatType: string, options: any) => {
+export const useFetchChatList = (options: any) => {
   return useQuery<any, Error>({
     queryKey: queryKeys.fetchChatList,
-    queryFn: () => messagingApiServices.fetchChatList(userData.userId, chatType),
+    queryFn: () => messagingApiServices.fetchChatList(getCurrentUser()?.userId as string),
     refetchOnWindowFocus: false,
     ...options,
   });
 };
 
-export const useFetchMessages = (key: string, user_2: string, options: any) => {
+export const useFetchMessages = (conversationId: string, options: any) => {
   return useQuery<any, Error>({
-    queryKey: queryKeys.fetchMessages(key),
-    queryFn: () => messagingApiServices.fetchMessages(userData.userId, user_2),
+    queryKey: queryKeys.fetchMessages(conversationId),
+    queryFn: () => messagingApiServices.fetchMessages(conversationId),
     refetchOnWindowFocus: false,
     ...options,
   });
 };
 
-export const useGetUserDetails = (userIds: string, queryKey: boolean, options: any) => {
+export const useGetUserDetails = (email: string, queryKey: boolean, options: any) => {
   return useQuery<any, Error>({
     queryKey: queryKeys.fetchUserDetails,
-    queryFn: () => messagingApiServices.getUserDetails(userIds),
+    queryFn: () => messagingApiServices.getUserDetails(email),
     refetchOnWindowFocus: false,
     enabled: queryKey,
     ...options,
   });
 };
 
-export const useCreateConversation = () => {
+export const useSendDirectMessage = () => {
   const queryClient = useQueryClient();
-  return useMutation<any, unknown, any>({
-    mutationFn: (data: any) => messagingApiServices.manageConvo(data),
+  return useMutation<any, unknown, { convoId: string; messageObj: any }>({
+    mutationFn: ({ convoId, messageObj }) =>
+      messagingApiServices.sendDirectMessage(convoId, messageObj),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["login"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.fetchChatList });
     },
   });
 };

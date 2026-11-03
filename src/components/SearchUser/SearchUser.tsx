@@ -1,7 +1,10 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useDirectChatStore } from "../../utils/chatStore";
 import { ImSpinner9 } from "react-icons/im";
 import { useGetUserDetails } from "../../apis/hooks/chatApiHooks";
+import { getCurrentUser } from "../../utils/currentUser";
+import { buildDirectConversationId } from "../../utils/conversation";
+import { IDirectChatLists } from "../../types/directChats.types";
 
 interface SearchUserProps {
   searchMail: string;
@@ -22,13 +25,11 @@ export const SearchUser: React.FC<SearchUserProps> = ({
   const newAddedUser = useDirectChatStore((state) => state.newAddedUser);
   const setNewAddedUser = useDirectChatStore((state) => state.setNewAddedUser);
   const setSelectedUser = useDirectChatStore((state) => state.setSelectedUser);
-  const setDirectMessages = useDirectChatStore(
-    (state) => state.setDirectMessages
-  );
+  const setDirectMessages = useDirectChatStore((state) => state.setDirectMessages);
+  const groupAddedUsers = useDirectChatStore((state) => state.groupAddedUsers);
+  const setGroupAddedUsers = useDirectChatStore((state) => state.setGroupAddedUsers);
 
-  const currentUser = JSON.parse(
-    localStorage.getItem("codexUserData") as string
-  );
+  const currentUser = getCurrentUser();
 
   const {
     data: userDetails,
@@ -36,36 +37,47 @@ export const SearchUser: React.FC<SearchUserProps> = ({
     isError: userDetailsError,
   } = useGetUserDetails(searchMail, queryKey, { queryKey: [queryKey] });
 
+  const foundUser: IDirectChatLists | undefined = userDetails?.data?.[0] && {
+    _id: userDetails.data[0]._id,
+    username: userDetails.data[0].username,
+    profile: userDetails.data[0].profilePic,
+  };
+
   const handleNewSearch = useCallback(() => {
     if (!searchMail) return;
     setQueryKey(!queryKey);
-
-    userDetails?.data &&
-      setNewAddedUser(
-        userDetails?.data || {
-          _id: "0893459834",
-          username: "Danish",
-          profile:
-            "https://as1.ftcdn.net/v2/jpg/07/12/32/52/1000_F_712325233_kjrzqykn2IzUi7fLbfZOVwT20QU8u1Mm.jpg",
-        }
-      );
-  }, [userDetails?.data]);
+  }, [searchMail, queryKey]);
 
   const handleAddUser = () => {
-    setSelectedUser(
-      userDetails?.data || {
-        _id: "0893459834",
-        username: "Danish",
-        profile:
-          "https://as1.ftcdn.net/v2/jpg/07/12/32/52/1000_F_712325233_kjrzqykn2IzUi7fLbfZOVwT20QU8u1Mm.jpg",
-      }
-    );
-    const convoId = currentUser?.userId + "_._" + newAddedUser?._id;
-    setDirectMessages({ conversationId: convoId, sharedInfo: [] });
+    if (!foundUser || !currentUser) return;
+    setSelectedUser(foundUser);
+    setDirectMessages({
+      conversationId: buildDirectConversationId(currentUser.userId, foundUser._id),
+      sharedInfo: [],
+    });
     setDialogOpen(!dialogOpen);
   };
 
-  const handleUserAdded = handleAddNewUser ? handleNewSearch : handleAddUser;
+  const handleAddToGroup = () => {
+    if (!foundUser) return;
+    if (!groupAddedUsers.some((user) => user._id === foundUser._id)) {
+      setGroupAddedUsers([...groupAddedUsers, foundUser]);
+    }
+    setNewAddedUser(null);
+    setSearchMail("");
+    handleAddNewUser?.();
+  };
+
+  useEffect(() => {
+    setNewAddedUser(foundUser || null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userDetails]);
+
+  const handlePrimaryAction = foundUser
+    ? handleAddNewUser
+      ? handleAddToGroup
+      : handleAddUser
+    : handleNewSearch;
 
   return (
     <div className="flex flex-col w-full gap-4 p-4 justify-between items-center">
@@ -75,7 +87,7 @@ export const SearchUser: React.FC<SearchUserProps> = ({
         value={searchMail}
         onChange={(e) => setSearchMail(e.target.value)}
         placeholder="Enter email to find new people"
-        className="w-full p-2 outline-none border-b border-blue-800 rounded-[10px] bg-zinc-700 text-white"
+        className="w-full p-2 outline-none border-b border-brand/40 focus:border-brand rounded-[10px] bg-zinc-700 text-white"
       />
 
       <label>
@@ -83,17 +95,18 @@ export const SearchUser: React.FC<SearchUserProps> = ({
           {userDetailsError && "Could not find the user with above email id!"}
         </span>
         {newAddedUser && (
-          <span className="font-bold text-lg underline text-black capitalize">
-            Are you sure You want to start convertation with{" "}
-            {newAddedUser?.username}
+          <span className="font-bold text-lg underline capitalize">
+            {handleAddNewUser
+              ? `Add ${newAddedUser.username} to the group?`
+              : `Are you sure you want to start a conversation with ${newAddedUser.username}?`}
           </span>
         )}
       </label>
 
       <button
-        onClick={newAddedUser ? () => handleUserAdded() : () => handleNewSearch()}
+        onClick={handlePrimaryAction}
         disabled={userDetailsLoading}
-        className="p-2 px-4 bg-blue-600 rounded-[10px]"
+        className="p-2 px-4 bg-brand hover:bg-brand-dark transition-colors rounded-[10px]"
       >
         {userDetailsLoading ? (
           <ImSpinner9 className="w-8 h-8 animate-spin text-white" />
@@ -103,20 +116,6 @@ export const SearchUser: React.FC<SearchUserProps> = ({
           "Search"
         )}
       </button>
-
-      {/* <button
-            onClick={() => handleAddUser()}
-            disabled={userDetailsLoading}
-            className="p-2 px-4 bg-blue-600 rounded-[10px]"
-          >
-            {userDetailsLoading ? (
-              <ImSpinner9 className="w-8 h-8 animate-spin text-white" />
-            ) : newAddedUser ? (
-              "Add User"
-            ) : (
-              "Search"
-            )}
-          </button> */}
     </div>
   );
 };

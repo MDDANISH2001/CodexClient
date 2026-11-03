@@ -20,8 +20,8 @@ export interface IGroupMessages {
 }
 
 export interface IGroupChatList {
-    groupId: string;
+    _id: string;
     groupName: string;
     groupProfile: string;
-    key: Ikey;
+    keys?: Ikey;
 } //first this should come and after this when user will click on the any group name then the messages should come in this way.

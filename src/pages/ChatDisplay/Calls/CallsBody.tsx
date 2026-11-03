@@ -9,35 +9,37 @@ export const CallsBody: React.FC = () => {
   const selectedCall = useCallStore((state) => state.selectedCall);
 
   return selectedCall ? (
-    <div className="lg:w-3/4 w-[60%] h-full rounded-e-[10px] bg-zinc-700 flex flex-col">
+    <div className="lg:w-3/4 w-full h-full rounded-e-[10px] bg-zinc-700 flex flex-col">
       <CallsHeader />
       <div className="p-4">
         <CallDisplay />
       </div>
     </div>
   ) : (
-    <div className="lg:w-3/4 w-[60%] h-full justify-center items-center rounded-e-[10px] bg-zinc-700 flex gap-6">
-      <button
-        title="Make Audio Call"
-        onClick={() => {}}
-        className="bg-zinc-800 cursor-pointer rounded-[10px] p-4"
-      >
-        <IoCall className="w-10 h-10 text-zinc-500" />
-      </button>
-      <button
-        title="Make Video Call"
-        onClick={() => {}}
-        className="bg-zinc-800 cursor-pointer rounded-[10px] p-4"
-      >
-        <IoVideocam className="w-10 h-10 text-zinc-500" />
-      </button>
-      <button
-        title="Make A New Call"
-        onClick={() => {}}
-        className="bg-zinc-800 cursor-pointer rounded-[10px] p-4"
-      >
-        <MdDialpad className="w-10 h-10 text-zinc-500" />
-      </button>
+    <div className="lg:w-3/4 w-full h-full justify-center items-center rounded-e-[10px] bg-zinc-700 hidden md:flex flex-col gap-4">
+      <div className="flex gap-6">
+        <button
+          title="Calling isn't available yet"
+          className="bg-zinc-800 cursor-not-allowed opacity-40 rounded-[10px] p-4"
+        >
+          <IoCall className="w-10 h-10 text-zinc-500" />
+        </button>
+        <button
+          title="Calling isn't available yet"
+          className="bg-zinc-800 cursor-not-allowed opacity-40 rounded-[10px] p-4"
+        >
+          <IoVideocam className="w-10 h-10 text-zinc-500" />
+        </button>
+        <button
+          title="Calling isn't available yet"
+          className="bg-zinc-800 cursor-not-allowed opacity-40 rounded-[10px] p-4"
+        >
+          <MdDialpad className="w-10 h-10 text-zinc-500" />
+        </button>
+      </div>
+      <p className="text-zinc-400 text-sm">
+        Pick a call from the list to see its details. Calling is coming soon.
+      </p>
     </div>
   );
 };

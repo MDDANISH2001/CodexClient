@@ -39,7 +39,7 @@ export const DialogBox: React.FC<DialogBoxProps> = ({
       onAnimationEnd={handleAnimationEnd}
     >
       <div
-        className={`relative min-w-1/3 min-h-1/3 transition-all ease-in-out duration-500 bg-zinc-800 rounded-[10px] flex justify-center items-center
+        className={`relative min-w-1/3 min-h-1/3 max-w-[95vw] max-h-[90vh] overflow-y-auto transition-all ease-in-out duration-500 bg-zinc-800 rounded-[10px] flex justify-center items-center
             ${
               animationClass === "animate-in"
                 ? "opacity-100 size-fit"

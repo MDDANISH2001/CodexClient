@@ -7,44 +7,47 @@ const Registration: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
+  const [formError, setFormError] = useState("");
+  const [formSuccess, setFormSuccess] = useState("");
 
   const { mutate: registerUser, isPending } = useUserRegister();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError("");
+    setFormSuccess("");
+
     if (!username || !email || !password) {
-      alert("Please fill in all fields");
+      setFormError("Please fill in all fields");
       return;
     }
 
-    const formData = { username, email, password };
-    console.log("Registration Data:", formData);
     registerUser(
-      { email, username, password, phone },
+      { email, username, password, ...(phone ? { phone } : {}) },
       {
-        onSuccess: (data) => {
-          console.log("Registration successful", data);
+        onSuccess: () => {
+          setFormSuccess("Registered successfully! You can now log in.");
+          setUserName("");
+          setEmail("");
+          setPassword("");
+          setPhone("");
         },
-        onError: (err) => {
-          console.error("Registration failed", err);
+        onError: (err: any) => {
+          setFormError(err?.message || "Registration failed. Please try again.");
         },
       }
     );
-
-    setUserName("");
-    setEmail("");
-    setPassword("");
   };
 
   return (
-    <div className="p-6 bg-zinc-700 rounded flex flex-col mx-4 w-1/2">
+    <div className="p-6 bg-zinc-700 rounded flex flex-col mx-0 md:mx-4 w-full md:w-1/2">
       <h1 className="text-xl font-semibold mb-4">Register</h1>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-medium mb-1">Name</label>
           <input
             type="text"
-            className="w-full bg-zinc-800 rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-200"
+            className="w-full bg-zinc-800 rounded px-3 py-2 focus:outline-none focus:ring focus:ring-brand"
             value={username}
             onChange={(e) => setUserName(e.target.value)}
             placeholder="Your Name"
@@ -55,7 +58,7 @@ const Registration: React.FC = () => {
           <label className="block text-sm font-medium mb-1">Email</label>
           <input
             type="email"
-            className="w-full bg-zinc-800 rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-200"
+            className="w-full bg-zinc-800 rounded px-3 py-2 focus:outline-none focus:ring focus:ring-brand"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="yourname@example.com"
@@ -65,8 +68,8 @@ const Registration: React.FC = () => {
         <div>
           <label className="block text-sm font-medium mb-1">Phone Number</label>
           <input
-            type="phone"
-            className="w-full bg-zinc-800 rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-200"
+            type="tel"
+            className="w-full bg-zinc-800 rounded px-3 py-2 focus:outline-none focus:ring focus:ring-brand"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Your Phone Number"
@@ -77,16 +80,19 @@ const Registration: React.FC = () => {
           <label className="block text-sm font-medium mb-1">Password</label>
           <input
             type="password"
-            className="w-full bg-zinc-800 rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-200"
+            className="w-full bg-zinc-800 rounded px-3 py-2 focus:outline-none focus:ring focus:ring-brand"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="At least 6 characters"
           />
         </div>
 
+        {formError && <p className="text-red-500 text-sm">{formError}</p>}
+        {formSuccess && <p className="text-green-500 text-sm">{formSuccess}</p>}
+
         <button
           type="submit"
-          className="w-full py-2 flex justify-center bg-blue-600 text-white font-medium rounded hover:bg-blue-700 focus:outline-none focus:ring focus:ring-blue-300"
+          className="w-full py-2 flex justify-center bg-brand text-white font-medium rounded hover:bg-brand-dark focus:outline-none focus:ring focus:ring-brand"
         >
           {isPending ? (
             <ImSpinner10 className="animate-spin w-6 h-6" />

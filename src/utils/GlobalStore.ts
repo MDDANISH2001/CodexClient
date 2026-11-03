@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { getCurrentUser } from "./currentUser";
 
 interface IGlobalStore {
   isLoginSuccess: boolean;
@@ -15,7 +16,6 @@ export const useGlobalStore = create<IGlobalStore>((set) => ({
   setIsLoginSuccess: (isLoginSuccess) =>
     set({ isLoginSuccess: isLoginSuccess }),
   isLoggedInUser: (userId: string) => {
-    const currentUser = JSON.parse(localStorage.getItem("codexUserData") as string);
-    return currentUser?.id || "test_user" === userId;
+    return getCurrentUser()?.userId === userId;
   },
 }));

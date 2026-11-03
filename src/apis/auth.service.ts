@@ -1,10 +1,9 @@
 import { ILogin, IRegister, ILoginResponse } from "../types/userAuth.types";
 import BaseApiService from "./BaseService";
-const apiGatewayURL = "http://localhost:8800";
 
 class UserApiService extends BaseApiService {
   constructor() {
-    super(`${apiGatewayURL}/codexServer`);
+    super(`${import.meta.env.VITE_API_URL}/codexServer`);
   }
 
   async register(data: IRegister) {

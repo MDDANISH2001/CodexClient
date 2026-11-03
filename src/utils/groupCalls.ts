@@ -1,10 +1,11 @@
 import { ICallLists } from "../types/calls.types";
 import { GroupedCalls } from "../types/shared.types";
+import { getCurrentUser } from "./currentUser";
 
 export const groupCallsByUserAndDate = (
   calls: ICallLists[],
 ): GroupedCalls => {
-    const loggedInUserId = JSON.parse(localStorage.getItem("currentUser") as string) || "test_user";
+    const loggedInUserId = getCurrentUser()?.userId;
 
   const today = new Date();
   const yesterday = new Date(today);

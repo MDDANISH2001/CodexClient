@@ -1,5 +1,6 @@
 import axios, { AxiosInstance, AxiosResponse } from "axios";
 import UnauthorizedHandler from "../utils/unauthorizedHandler";
+import { getAuthToken } from "../utils/currentUser";
 
 class BaseApiService {
   protected axiosInstance: AxiosInstance;
@@ -12,16 +13,19 @@ class BaseApiService {
         "Content-Type": "application/json",
       },
     });
+
+    this.axiosInstance.interceptors.request.use((config) => {
+      const token = getAuthToken();
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+      return config;
+    });
 }
 
   async post<T>(url: string, data: any): Promise<AxiosResponse<T>> {
     try {
-      const response: AxiosResponse<T> = await this.axiosInstance.post(
-        url,
-        data
-      );
-      this.handleAuthorizationHeader(response);
-      return response;
+      return await this.axiosInstance.post(url, data);
     } catch (error) {
       return this.handleError(error);
     }
@@ -29,12 +33,7 @@ class BaseApiService {
 
   async put<T>(url: string, data: any): Promise<AxiosResponse<T>> {
     try {
-      const response: AxiosResponse<T> = await this.axiosInstance.put(
-        url,
-        data
-      );
-      this.handleAuthorizationHeader(response);
-      return response;
+      return await this.axiosInstance.put(url, data);
     } catch (error) {
       return this.handleError(error);
     }
@@ -42,11 +41,7 @@ class BaseApiService {
 
   async get<T>(url: string, params?: any): Promise<AxiosResponse<T>> {
     try {
-      const response: AxiosResponse<T> = await this.axiosInstance.get(url, {
-        params,
-      });
-      this.handleAuthorizationHeader(response);
-      return response;
+      return await this.axiosInstance.get(url, { params });
     } catch (error) {
       return this.handleError(error);
     }
@@ -54,24 +49,9 @@ class BaseApiService {
 
   async delete<T>(url: string, data?: any): Promise<AxiosResponse<T>> {
     try {
-      const response: AxiosResponse<T> = await this.axiosInstance.delete(url, {
-        data,
-      });
-      this.handleAuthorizationHeader(response);
-      return response;
+      return await this.axiosInstance.delete(url, { data });
     } catch (error) {
       return this.handleError(error);
-    }
-  }
-
-  protected handleAuthorizationHeader(response: AxiosResponse<any>): void {
-    const authorizationHeader = response.headers["authorization"];
-    if (authorizationHeader) {
-      const storedToken = localStorage.getItem("accessPermission");
-      if (storedToken !== authorizationHeader) {
-        localStorage.setItem("accessPermission", authorizationHeader);
-        // Now, AccessContext will automatICallListsy pick up this change
-      }
     }
   }
 

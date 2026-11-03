@@ -1,5 +1,5 @@
 import { ISharedInfo } from "./directChats.types";
-import { ICallData, ICallLists } from "./calls.types";
+import { ICallData } from "./calls.types";
 
 export interface Ikey {
     publicKey: string,

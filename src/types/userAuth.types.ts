@@ -1,5 +1,3 @@
-import { Ikey } from "./shared.types";
-
 export interface ILogin {
   email: string;
   password: string;

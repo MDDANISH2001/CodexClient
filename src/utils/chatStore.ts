@@ -13,8 +13,8 @@ interface IDirectChatStore {
     setDirectMessages: (messages: IDirectMessages | null) => void;
     newAddedUser: IDirectChatLists | null;
     setNewAddedUser: (chatList: IDirectChatLists | null) => void;
-    groupNewUsersArray: string[];
-    setGroupNewUsersArray: (user: string[]) => void;
+    groupAddedUsers: IDirectChatLists[];
+    setGroupAddedUsers: (users: IDirectChatLists[]) => void;
 }
 
 const initialState = {
@@ -26,10 +26,10 @@ const initialState = {
         sharedInfo: [],
     },
     newAddedUser: null,
-    groupNewUsersArray: [],
+    groupAddedUsers: [],
 };
 
-export const useDirectChatStore = create<IDirectChatStore>((set, get) => ({
+export const useDirectChatStore = create<IDirectChatStore>((set) => ({
     ...initialState,
     reset: () => set({ ...initialState }),
     setChatList: (chatList) => set({ chatList: chatList }),
@@ -37,5 +37,5 @@ export const useDirectChatStore = create<IDirectChatStore>((set, get) => ({
     setselectedSection: (section) => set({ selectedSection: section }),
     setDirectMessages: (messages) => set({ directMessages: messages }),
     setNewAddedUser: (chatList) => set({ newAddedUser: chatList }),
-    setGroupNewUsersArray: (users) => set({ groupNewUsersArray: users }),
+    setGroupAddedUsers: (users) => set({ groupAddedUsers: users }),
 }));

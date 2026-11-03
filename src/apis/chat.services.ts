@@ -1,26 +1,25 @@
 import BaseApiService from "./BaseService";
-const backendUrl = "http://localhost:8800";
 
 class MessagingApiService extends BaseApiService {
   constructor() {
-    super(`${backendUrl}/codexServer`);
+    super(`${import.meta.env.VITE_API_URL}/codexServer`);
   }
 
-  async fetchChatList(userId: string, chatType: string): Promise<any> {
-    return this.get(`/fetchChatLists?userId=${userId}&chatType=${chatType}`);
-  } //to fetch the all the chat lists for this particular user
+  async fetchChatList(userId: string): Promise<any> {
+    return this.get(`/fetchDirectChatLists`, { userId });
+  } //to fetch the all the direct chat list for this particular user
 
-  async fetchMessages(user_1: string, user_2: string): Promise<any> {
-    return this.get(`/fetchMessages?user_1=${user_1}&user_2=${user_2}`);
+  async fetchMessages(conversationId: string): Promise<any> {
+    return this.get(`/fetchDirectMessages`, { conversationId });
   } //to fetch the all the messages for this particular conversation
 
-  async getUserDetails(userIds: string): Promise<any> {
-    return this.get(`/getUserDetails?userIds=${userIds}`);
+  async getUserDetails(email: string): Promise<any> {
+    return this.get(`/usersDetails`, { emails: [email] });
   }
 
   // PUT Requests
-  async manageConvo(body: any): Promise<any> {
-    return this.put("/manageConvo", body);
+  async sendDirectMessage(convoId: string, messageObj: any): Promise<any> {
+    return this.put(`/manageDirectChats?convoId=${convoId}`, { messageObj });
   }
 }
 
